@@ -1,4 +1,4 @@
-export { Entity, arc, area, circle, path, rect, rgb } from './entity';
+export { Entity, arc, area, circle, path, rect, rgb, show, text } from './entity';
 export { Input, KeyboardInput, MouseInput } from './inputs';
 export { Layer, layer } from './layer';
 export { Machine, machine } from './machine';
@@ -6,5 +6,5 @@ export { Renderer } from './renderer';
 export { Scene } from './scene';
 export { Step, cue, forever, grow, move, moveTo, parallel, repeat, sequence, step, tween, until, wait } from './step';
 export { Tweener } from './tweener';
-export { drawArc, drawArea, drawCircle, drawPath, drawRect, straight } from './shapes';
+export { drawArc, drawArea, drawCircle, drawPath, drawRect, drawText, straight } from './shapes';
 export { clamp, easeInExpo, easeInLog, easeInOutCubic, easeInOutSine, easeInOutSineInverse, easeInSine, easeOutBack, easeOutLog, easeOutSine, lerp, linear, mix, polar, random, randomInt, spline } from './math';

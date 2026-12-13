@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { Entity, area, circle, path, rect } from '../src/entity';
+import { Entity, area, circle, path, rect, text } from '../src/entity';
 import { Input } from '../src/inputs';
 import { layer } from '../src/layer';
 import * as math from '../src/math';
 import { linear, mix, polar, spline } from '../src/math';
 import { Scene } from '../src/scene';
-import { drawArea, drawPath, straight } from '../src/shapes';
+import { drawArea, drawPath, drawText, straight } from '../src/shapes';
 import {
   cue,
   forever,
@@ -1227,5 +1227,47 @@ describe('math', () => {
   it('gives a flat spline for one value, and 0 for none', () => {
     expect(spline([7], 0.4)).toBe(7);
     expect(spline([], 0.4)).toBe(0);
+  });
+});
+
+describe('drawText', () => {
+  function write(entity) {
+    const calls = [];
+    const ctx = { fillText: (...args) => calls.push({ font: ctx.font, align: ctx.textAlign, baseline: ctx.textBaseline, args }) };
+
+    drawText(ctx, entity);
+
+    return calls;
+  }
+
+  it('writes its text at its corner in its font', () => {
+    expect(write(text({ x0: 10, y0: 20, text: 'hi', size: 24, font: 'serif', weight: 700, align: 'center', baseline: 'top' }))).toEqual([
+      { font: '700 24px serif', align: 'center', baseline: 'top', args: ['hi', 10, 20] },
+    ]);
+  });
+
+  it('rounds a number, so it can count as it tweens', () => {
+    expect(write(text({ text: 41.6 }))[0].args[0]).toBe('42');
+    expect(write(text({ text: 0.5, format: (n) => `${Math.round(n * 100)}%` }))[0].args[0]).toBe('50%');
+  });
+
+  it('only writes up to t1 of its characters', () => {
+    expect(write(text({ text: 'hello', t1: 0.6 }))[0].args[0]).toBe('hel');
+    expect(write(text({ text: 'hello', t1: 0 }))).toEqual([]);
+  });
+
+  it('tweens its size, place, colour and count', () => {
+    const label = text({ text: 0, size: 10, x0: 0, color: { r: 0 } });
+    const scene = new Scene({
+      layers: [layer([label], tween({ text: 100, size: 30, x0: 50, color: { r: 200 } }, { duration: 100, ease: linear }))],
+    });
+
+    scene.render(0);
+    scene.render(50);
+    expect(label).toMatchObject({ text: 50, size: 20, x0: 25, color: { r: 100 } });
+    expect(write(label)[0]).toMatchObject({ font: '400 20px monospace', args: ['50', 25, 0] });
+
+    scene.reset();
+    expect(label).toMatchObject({ text: 0, size: 10, x0: 0 });
   });
 });

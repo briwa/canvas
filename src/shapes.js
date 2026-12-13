@@ -78,3 +78,16 @@ export function drawArea(ctx, entity) {
   ctx.lineTo(...at(entity.t0, entity.base));
   ctx.fill();
 }
+
+export function drawText(ctx, entity) {
+  const { x0, y0, size, font, weight, align, baseline, format, t1 } = entity;
+  const full = format(entity.text, entity);
+  const shown = t1 >= 1 ? full : full.slice(0, Math.round(full.length * Math.max(t1, 0)));
+
+  if (!shown) return;
+
+  ctx.font = `${Math.round(weight)} ${Math.max(size, 0)}px ${font}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  ctx.fillText(shown, x0, y0);
+}

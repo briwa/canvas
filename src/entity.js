@@ -1,5 +1,5 @@
 import { linear } from './math';
-import { drawArc, drawArea, drawCircle, drawPath, drawRect, straight } from './shapes';
+import { drawArc, drawArea, drawCircle, drawPath, drawRect, drawText, straight } from './shapes';
 
 export function rgb(color) {
   return `rgb(${Math.round(color.r)} ${Math.round(color.g)} ${Math.round(color.b)})`;
@@ -73,4 +73,23 @@ export function circle(options) {
 
 export function arc(options) {
   return new Entity({ startAngle: 0, endAngle: Math.PI * 2, ...options, draw: drawArc });
+}
+
+export function show(value) {
+  return typeof value === 'number' ? String(Math.round(value)) : String(value);
+}
+
+export function text(options) {
+  return new Entity({
+    text: '',
+    size: 16,
+    font: 'monospace',
+    weight: 400,
+    align: 'left',
+    baseline: 'alphabetic',
+    format: show,
+    t1: 1,
+    ...options,
+    draw: drawText,
+  });
 }

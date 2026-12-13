@@ -261,6 +261,74 @@ A `path` filled down to its straight line. Takes the `path` fields, plus:
 | --- | --- | --- | --- |
 | `base` | `number` | `0` | Moves the straight edge across, in pixels. |
 
+## text
+
+`text(fields)` → `Entity`
+
+Text written at `(x0, y0)`. Takes the `Entity` fields, plus:
+
+| field | type | default | description |
+| --- | --- | --- | --- |
+| `text` | `string \| number` | `''` | What to write. A number can be tweened to count. |
+| `size` | `number` | `16` | Font size, in pixels. Tweenable. |
+| `weight` | `number` | `400` | Font weight. Tweenable. |
+| `font` | `string` | `'monospace'` | Font family. |
+| `align` | `string` | `'left'` | Canvas `textAlign`. |
+| `baseline` | `string` | `'alphabetic'` | Canvas `textBaseline`. |
+| `format` | `(text, shape) => string` | `show` | Turns `text` into what's written. `show` rounds numbers. |
+| `t1` | `number` | `1` | How much of the text to write, 0–1. |
+
+```js sandbox=canvas 640x200 control=default code expand
+const { Scene, layer, text, tween, wait, sequence } = Canvas;
+
+const color = { r: 224, g: 122, b: 95 };
+const muted = { r: 150, g: 158, b: 168 };
+
+const there = (to, back) =>
+  sequence(tween(to, { duration: 1200 }), wait(800), tween(back, { duration: 1200 }));
+
+const scene = new Scene({
+  canvas,
+  layers: [
+    layer(
+      [text({ x0: 110, y0: 100, text: 0, size: 48, align: 'center', baseline: 'middle', color })],
+      there({ text: 100 }, { text: 0 }),
+    ),
+    layer(
+      [
+        text({
+          x0: 320,
+          y0: 100,
+          text: 'grow',
+          size: 12,
+          align: 'center',
+          baseline: 'middle',
+          color,
+        }),
+      ],
+      there({ size: 56, weight: 800 }, { size: 12, weight: 400 }),
+    ),
+    layer(
+      [
+        text({
+          x0: 440,
+          y0: 108,
+          text: 'typewriter',
+          size: 28,
+          t1: 0,
+          color: muted,
+        }),
+      ],
+      there({ t1: 1, color }, { t1: 0, color: muted }),
+    ),
+  ],
+});
+
+scene.onFinish(() => reset());
+
+loop((t) => scene.render(t));
+```
+
 ## rgb
 
 `rgb(color)` → `string`
